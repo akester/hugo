@@ -1,6 +1,6 @@
 variables:
   PKR_VAR_version: $CI_COMMIT_BRANCH
-  PKR_VAR_hugo_version: "0.171.2"
+  PKR_VAR_hugo_version: "0.172.0"
 
 stages:
   - build
