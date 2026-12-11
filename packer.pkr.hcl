@@ -6,6 +6,11 @@ variable "hugo_version" {
   type    = string
 }
 
+variable "sass_version" {
+  type    = string
+  default = "1.109.0"
+}
+
 source "docker" "debian-amd64" {
   commit = true
   image  = "debian:13"
@@ -98,6 +103,30 @@ sources = [
       "rm /tmp/hugo.tar.gz",
     ]
     inline_shebang = "/bin/bash -e"
+  }
+
+  # Dart Sass (Hugo no longer bundles a SCSS transpiler that works with modern themes)
+  provisioner "shell" {
+    inline = [
+      "set -e",
+      "wget -nv -O /tmp/sass.tar.gz https://github.com/sass/dart-sass/releases/download/${var.sass_version}/dart-sass-${var.sass_version}-linux-x64.tar.gz",
+      "mkdir -p /opt && tar -C /opt -xzf /tmp/sass.tar.gz",
+      "ln -sf /opt/dart-sass/sass /usr/local/bin/sass",
+      "rm /tmp/sass.tar.gz",
+    ]
+    inline_shebang = "/bin/bash -e"
+    only = ["docker.debian-amd64"]
+  }
+  provisioner "shell" {
+    inline = [
+      "set -e",
+      "wget -nv -O /tmp/sass.tar.gz https://github.com/sass/dart-sass/releases/download/${var.sass_version}/dart-sass-${var.sass_version}-linux-arm64.tar.gz",
+      "mkdir -p /opt && tar -C /opt -xzf /tmp/sass.tar.gz",
+      "ln -sf /opt/dart-sass/sass /usr/local/bin/sass",
+      "rm /tmp/sass.tar.gz",
+    ]
+    inline_shebang = "/bin/bash -e"
+    only = ["docker.debian-arm64"]
   }
 
   provisioner "shell" {
